@@ -1,0 +1,10 @@
+pandas
+numpy
+scikit-learn
+joblib
+pyttsx3
+SpeechRecognition
+pyaudio
+streamlit
+flask
+google-generativeai

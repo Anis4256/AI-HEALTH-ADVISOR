@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Advisor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-content">
+                <h1>🩺 AI Health Advisor</h1>
+                <p>Your intelligent health companion</p>
+            </div>
+        </header>
+        <div class="main-content">
+            <nav class="sidebar">
+                <ul class="nav-list">
+                    <li class="nav-item active" onclick="showSection('home')">🏠 Home</li>
+                    <li class="nav-item" onclick="showSection('symptoms')">🤒 Symptoms</li>
+                    <li class="nav-item" onclick="showSection('results')">📊 Results</li>
+                    <li class="nav-item" onclick="showSection('about')">ℹ️ About</li>
+                </ul>
+            </nav>
+            <main class="content">
+                <section id="home" class="section active">
+                    <h2 id="welcome">Welcome to AI Health Advisor</h2>
+                    <p>Describe your symptoms to get instant disease predictions and health advice powered by AI.</p>
+                    <div class="features">
+                        <div class="feature">
+                            <span class="feature-icon">💬</span>
+                            <h3>Text Input</h3>
+                            <p>Describe symptoms in natural language</p>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">🎤</span>
+                            <h3>Voice Input</h3>
+                            <p>Speak your symptoms for easy input</p>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">🤖</span>
+                            <h3>AI Analysis</h3>
+                            <p>Get accurate predictions and advice</p>
+                        </div>
+                    </div>
+                    <h2 id="symptoms">Describe Your Symptoms</h2>
+                    <form method="POST" class="symptom-form" onsubmit="showLoading()">
+                        <div class="input-options">
+                            <h3>Text Input:</h3>
+                            <textarea id="symptomText" name="symptomText" placeholder="e.g., I have fever, cough, and headache" rows="4" required></textarea>
+                            <button type="button" onclick="startVoice()" class="voice-btn">🎤 Voice Input</button>
+                        </div>
+                        <input type="submit" value="🔍 Predict Disease" class="predict-btn" id="predictBtn">
+                    </form>
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Analyzing symptoms...</p>
+                    </div>
+                    {% if prediction %}
+                    <h2 id="results">Analysis Results</h2>
+                    <div class="result">
+                        <h3>🩹 Predicted Disease: {{ prediction }}</h3>
+                        {% if detected %}
+                        <p><strong>Detected symptoms:</strong> {{ detected|join(', ') }}</p>
+                        {% endif %}
+                        <p><strong>Advice:</strong> {{ advice }}</p>
+                    </div>
+                    {% endif %}
+                    <h2 id="about">About AI Health Advisor</h2>
+                    <p>This application uses machine learning to predict diseases based on symptom descriptions. It employs a Random Forest model trained on medical data to provide accurate predictions.</p>
+                    <h3>Features:</h3>
+                    <ul>
+                        <li>Natural language symptom input</li>
+                        <li>Voice recognition for accessibility</li>
+                        <li>AI-powered disease prediction</li>
+                        <li>Personalized health advice</li>
+                    </ul>
+                    <div class="disclaimer">
+                        <strong>⚠️ Disclaimer:</strong> This AI tool provides general health information based on symptoms and is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider for any health concerns.
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script>
+        var symptoms = {{ symptoms|tojson }};
+        function showSection(sectionId) {
+            var element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+            // Update nav active state
+            var navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(function(item) {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('predictBtn').disabled = true;
+        }
+        function startVoice() {
+            if (!('webkitSpeechRecognition' in window)) {
+                alert('Speech recognition not supported in this browser.');
+                return;
+            }
+            var recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            recognition.onresult = function(event) {
+                var text = event.results[0][0].transcript;
+                document.getElementById('symptomText').value = text;
+            };
+            recognition.onerror = function(event) {
+                alert('Speech recognition error: ' + event.error);
+            };
+            recognition.start();
+        }
+    </script>
+</body>
+</html>
