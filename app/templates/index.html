@@ -17,10 +17,10 @@
         <div class="main-content">
             <nav class="sidebar">
                 <ul class="nav-list">
-                    <li class="nav-item active" onclick="showSection('home')">🏠 Home</li>
-                    <li class="nav-item" onclick="showSection('symptoms')">🤒 Symptoms</li>
-                    <li class="nav-item" onclick="showSection('results')">📊 Results</li>
-                    <li class="nav-item" onclick="showSection('about')">ℹ️ About</li>
+                    <li class="nav-item active" onclick="showSection('home', this)">🏠 Home</li>
+                    <li class="nav-item" onclick="showSection('symptoms', this)">🤒 Symptoms</li>
+                    <li class="nav-item" onclick="showSection('results', this)">📊 Results</li>
+                    <li class="nav-item" onclick="showSection('about', this)">ℹ️ About</li>
                 </ul>
             </nav>
             <main class="content">
@@ -34,11 +34,6 @@
                             <p>Describe symptoms in natural language</p>
                         </div>
                         <div class="feature">
-                            <span class="feature-icon">🎤</span>
-                            <h3>Voice Input</h3>
-                            <p>Speak your symptoms for easy input</p>
-                        </div>
-                        <div class="feature">
                             <span class="feature-icon">🤖</span>
                             <h3>AI Analysis</h3>
                             <p>Get accurate predictions and advice</p>
@@ -49,7 +44,6 @@
                         <div class="input-options">
                             <h3>Text Input:</h3>
                             <textarea id="symptomText" name="symptomText" placeholder="e.g., I have fever, cough, and headache" rows="4" required></textarea>
-                            <button type="button" onclick="startVoice()" class="voice-btn">🎤 Voice Input</button>
                         </div>
                         <input type="submit" value="🔍 Predict Disease" class="predict-btn" id="predictBtn">
                     </form>
@@ -72,7 +66,6 @@
                     <h3>Features:</h3>
                     <ul>
                         <li>Natural language symptom input</li>
-                        <li>Voice recognition for accessibility</li>
                         <li>AI-powered disease prediction</li>
                         <li>Personalized health advice</li>
                     </ul>
@@ -85,39 +78,21 @@
     </div>
     <script>
         var symptoms = {{ symptoms|tojson }};
-        function showSection(sectionId) {
-            var element = document.getElementById(sectionId);
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth' });
+        function showSection(sectionId, element) {
+            var targetElement = document.getElementById(sectionId);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth' });
             }
             // Update nav active state
             var navItems = document.querySelectorAll('.nav-item');
             navItems.forEach(function(item) {
                 item.classList.remove('active');
             });
-            event.target.classList.add('active');
+            element.classList.add('active');
         }
         function showLoading() {
             document.getElementById('loading').style.display = 'block';
             document.getElementById('predictBtn').disabled = true;
-        }
-        function startVoice() {
-            if (!('webkitSpeechRecognition' in window)) {
-                alert('Speech recognition not supported in this browser.');
-                return;
-            }
-            var recognition = new webkitSpeechRecognition();
-            recognition.continuous = false;
-            recognition.interimResults = false;
-            recognition.lang = 'en-US';
-            recognition.onresult = function(event) {
-                var text = event.results[0][0].transcript;
-                document.getElementById('symptomText').value = text;
-            };
-            recognition.onerror = function(event) {
-                alert('Speech recognition error: ' + event.error);
-            };
-            recognition.start();
         }
     </script>
 </body>

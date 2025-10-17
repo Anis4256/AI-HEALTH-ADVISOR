@@ -1,9 +1,6 @@
-# TODO: Add Flask Server to AI Health Advisor Project
+# TODO: Remove Voice Input
 
-- [x] Update requirements.txt to include 'flask'
-- [x] Modify app/app.py to Flask app with web form and API endpoint
-- [x] Install updated dependencies: `pip install -r requirements.txt`
-- [x] Run the Flask app: `python app/app.py`
-- [x] Test web interface at http://127.0.0.1:5000/ (select symptoms, submit, view prediction)
-- [x] Test API endpoint /predict with POST JSON (e.g., {"fever":1, "cough":0, ...})
-- [x] Optionally, run voice_advisor.py separately for voice input
+- [x] Edit app/templates/index.html to remove voice input button and speech recognition JavaScript code
+- [x] Delete app/voice_advisor.py file
+- [x] Fix JavaScript errors in index.html
+- [ ] Test the web app to ensure text input functionality remains intact
